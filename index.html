@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Carnet thèse">
+<meta name="theme-color" content="#F6F2E9">
+<title>Carnet de bord — Thèse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F2E9; --paper-raised:#FCFAF4; --ink:#262220; --ink-soft:#6B645C; --ink-faint:#9C948A;
+    --line:#DED5C4; --line-strong:#C7BBA4; --pine:#2F5D53; --pine-soft:#E4EDE9;
+    --rust:#9C4A33; --rust-soft:#F3E4DD; --gold:#A6772E; --gold-soft:#F1E7D3; --radius:10px;
+    color-scheme: light;
+  }
+  *{ box-sizing:border-box; }
+  [hidden]{ display:none !important; }
+  body{ margin:0; background:var(--paper); color:var(--ink); font-family:'Inter',system-ui,sans-serif; line-height:1.55;
+    padding: max(2.5rem, env(safe-area-inset-top)) 1.5rem max(4rem, env(safe-area-inset-bottom)); }
+  .wrap{ max-width:760px; margin:0 auto; }
+  header{ margin-bottom:2.25rem; border-bottom:1px solid var(--line-strong); padding-bottom:1.25rem; }
+  .head-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; }
+  h1{ font-family:'Newsreader',Georgia,serif; font-weight:500; font-size:1.7rem; margin:0 0 .35rem; letter-spacing:.01em; }
+  .subtitle{ color:var(--ink-soft); font-size:.92rem; max-width:58ch; }
+  .head-acts{ display:flex; gap:.4rem; flex-shrink:0; margin-top:.3rem; }
+  .ghost{ font-family:'Inter',sans-serif; font-size:.75rem; color:var(--ink-soft); background:none; border:1px solid var(--line-strong);
+    border-radius:20px; padding:.2rem .7rem; cursor:pointer; text-decoration:none; white-space:nowrap; }
+  .ghost:hover{ background:var(--pine-soft); color:var(--pine); }
+  .overall{ display:flex; align-items:center; gap:.9rem; margin-top:1.15rem; }
+  .overall-bar{ flex:1; height:6px; background:var(--line); border-radius:4px; overflow:hidden; }
+  .overall-fill{ height:100%; background:var(--pine); width:0%; transition:width .35s ease; }
+  .overall-label{ font-size:.82rem; color:var(--ink-soft); white-space:nowrap; font-variant-numeric:tabular-nums; }
+
+  .phase{ margin-bottom:1.1rem; background:var(--paper-raised); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; }
+  .phase-head{ display:flex; align-items:center; gap:.85rem; padding:.95rem 1.1rem; cursor:pointer; user-select:none; }
+  .phase-num{ font-family:'Newsreader',serif; font-size:1rem; color:var(--pine); width:1.6rem; text-align:center; flex-shrink:0; }
+  .phase-title{ font-weight:500; font-size:.98rem; flex:1; }
+  .phase-progress{ font-size:.78rem; color:var(--ink-faint); font-variant-numeric:tabular-nums; flex-shrink:0; }
+  .phase-bar{ display:block; width:70px; height:5px; background:var(--line); border-radius:3px; overflow:hidden; flex-shrink:0; }
+  .phase-bar-fill{ display:block; height:100%; background:var(--pine); width:0%; transition:width .3s ease; }
+  .chevron{ color:var(--ink-faint); font-size:.75rem; transition:transform .2s ease; flex-shrink:0; }
+  .phase.open .chevron{ transform:rotate(90deg); }
+  .phase-body{ display:none; padding:.2rem 1.1rem 1rem; border-top:1px solid var(--line); }
+  .phase.open .phase-body{ display:block; }
+
+  .item{ padding:.8rem 0; border-bottom:1px solid var(--line); }
+  .item:last-child{ border-bottom:none; }
+  .item-row{ display:flex; align-items:flex-start; gap:.65rem; }
+  .item-row input[type=checkbox]{ margin-top:.2rem; width:16px; height:16px; flex-shrink:0; accent-color:var(--pine); cursor:pointer; }
+  .item-text{ font-size:.92rem; cursor:pointer; flex:1; }
+  .item.checked .item-text{ color:var(--ink-faint); text-decoration:line-through; text-decoration-color:var(--line-strong); }
+  .item-toggle{ background:none; border:none; color:var(--ink-faint); font-size:.78rem; cursor:pointer; padding:0 .2rem; flex-shrink:0; }
+  .item-toggle:hover{ color:var(--pine); }
+  .item-details{ display:none; margin:.6rem 0 0 1.65rem; gap:.5rem; }
+  .item-details.open{ display:flex; flex-wrap:wrap; }
+  .item-details input, .item-details textarea{ font-family:'Inter',sans-serif; font-size:.82rem; border:1px solid var(--line-strong);
+    border-radius:6px; background:var(--paper); color:var(--ink); padding:.4rem .55rem; }
+  .item-details input[type=date]{ width:150px; }
+  .item-details textarea{ flex:1; min-width:220px; resize:vertical; min-height:34px; }
+
+  .journal{ margin-top:1.75rem; }
+  .journal h2{ font-family:'Newsreader',serif; font-weight:500; font-size:1.15rem; margin:0 0 .6rem; }
+  .journal-entries{ margin-bottom:.8rem; }
+  .journal-entry{ background:var(--paper-raised); border:1px solid var(--line); border-radius:var(--radius); padding:.7rem .9rem; margin-bottom:.55rem; font-size:.88rem; }
+  .journal-entry .je-date{ font-size:.75rem; color:var(--gold); font-weight:600; margin-bottom:.25rem; display:block; }
+  .journal-add{ display:flex; gap:.5rem; }
+  .journal-add textarea{ flex:1; font-family:'Inter',sans-serif; font-size:.88rem; border:1px solid var(--line-strong); border-radius:8px;
+    padding:.55rem .7rem; resize:vertical; min-height:40px; background:var(--paper-raised); color:var(--ink); }
+  .btn{ font-family:'Inter',sans-serif; font-size:.85rem; font-weight:500; background:var(--pine); color:#fff; border:none; border-radius:8px; padding:.5rem 1rem; cursor:pointer; flex-shrink:0; }
+  .btn:hover{ background:#274d45; }
+
+  .thesis{ background:var(--paper-raised); border:1px solid var(--line); border-radius:var(--radius); padding:1.2rem 1.3rem 1rem; margin-bottom:1.4rem; }
+  .th-label{ font-size:.7rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--gold); margin-bottom:.35rem; }
+  .th-theme{ font-family:'Newsreader',Georgia,serif; font-size:1.12rem; line-height:1.4; margin:0 0 1rem; }
+  .th-block{ margin-bottom:.85rem; }
+  .th-k{ display:block; font-size:.75rem; font-weight:600; color:var(--ink-soft); margin-bottom:.2rem; }
+  .th-block p, .th-block ol{ margin:0; font-size:.9rem; }
+  .th-block ol{ padding-left:1.2rem; }
+  .th-block li{ margin-bottom:.3rem; }
+  .th-main{ background:var(--pine-soft); border-left:3px solid var(--pine); border-radius:6px; padding:.6rem .8rem; }
+  .th-main p{ font-weight:500; }
+  .th-note{ font-size:.8rem; color:var(--ink-soft); margin:.4rem 0 0; font-style:italic; }
+
+  /* Mes outils de thèse */
+  .tools{ background:var(--paper-raised); border:1px solid var(--line); border-radius:var(--radius); padding:1rem 1.1rem 1.1rem; margin-bottom:1.4rem; }
+  .tools h2{ font-family:'Newsreader',serif; font-weight:500; font-size:1.15rem; margin:0 0 .15rem; }
+  .tools .lead{ font-size:.8rem; color:var(--ink-faint); margin:0 0 .4rem; }
+  .tools h3{ font-size:.72rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--gold); margin:.9rem 0 .45rem; }
+  .grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:.5rem; }
+  .tool{ display:flex; gap:.6rem; align-items:flex-start; text-decoration:none; color:var(--ink); border:1px solid var(--line);
+    background:var(--paper); border-radius:8px; padding:.6rem .7rem; transition:border-color .15s, background .15s; }
+  .tool:hover{ border-color:var(--pine); background:var(--pine-soft); }
+  .tool .ico{ width:28px; height:28px; flex-shrink:0; border-radius:7px; display:grid; place-items:center; font-size:.95rem; background:var(--pine-soft); }
+  .tool.g .ico{ background:var(--gold-soft); }
+  .tool b{ display:block; font-size:.86rem; font-weight:600; line-height:1.3; }
+  .tool span{ display:block; font-size:.75rem; color:var(--ink-soft); line-height:1.35; margin-top:.1rem; }
+
+  .sync{ background:var(--paper-raised); border:1px solid var(--line); border-radius:var(--radius); padding:1rem 1.1rem .8rem; margin-bottom:1.4rem; }
+  .sync h2{ font-family:'Newsreader',serif; font-weight:500; font-size:1.15rem; margin:0 0 .15rem; }
+  .sync-state{ font-size:.78rem; color:var(--ink-faint); margin:0 0 .6rem; }
+  .sync-state.err{ color:var(--rust); }
+  .sync h3{ font-size:.72rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--gold); margin:.8rem 0 .2rem; }
+  .sync .item{ padding:.55rem 0; }
+  .sync .meta{ font-size:.78rem; color:var(--ink-faint); margin-left:1.65rem; }
+  .sync .late{ color:var(--rust); font-weight:600; }
+  .sync-add{ display:flex; gap:.45rem; margin-top:.8rem; flex-wrap:wrap; }
+  .sync-add input, .sync-add select{ font-family:'Inter',sans-serif; font-size:.86rem; border:1px solid var(--line-strong); border-radius:8px; padding:.5rem .6rem; background:var(--paper); color:var(--ink); }
+  .sync-add input{ flex:1; min-width:180px; }
+  .linked{ font-size:.68rem; color:var(--pine); background:var(--pine-soft); border-radius:20px; padding:.05rem .45rem; margin-left:.35rem; white-space:nowrap; }
+  .save-hint{ text-align:center; font-size:.74rem; color:var(--ink-faint); margin-top:1.5rem; }
+  .save-hint button{ background:none; border:0; color:var(--pine); font:inherit; text-decoration:underline; cursor:pointer; padding:0; }
+
+  /* Écran du code (version web) */
+  #lock{ position:fixed; inset:0; z-index:50; background:var(--paper); display:flex; align-items:center; justify-content:center; padding:24px; }
+  #lock form{ width:100%; max-width:340px; display:grid; gap:.75rem; text-align:center; }
+  #lock .badge{ justify-self:center; width:64px; height:64px; border-radius:18px; background:var(--pine-soft); color:var(--pine); display:grid; place-items:center; }
+  #lock h1{ margin:0; }
+  #lock p{ margin:0; color:var(--ink-soft); font-size:.9rem; }
+  .field{ width:100%; font-family:'Inter',sans-serif; font-size:1rem; border:1px solid var(--line-strong); border-radius:10px; padding:.75rem .85rem; background:var(--paper-raised); color:var(--ink); }
+  .field:focus{ outline:2px solid var(--pine); outline-offset:1px; }
+  #lock .btn{ padding:.8rem; font-size:1rem; border-radius:10px; }
+  .err{ color:var(--rust); font-size:.82rem; min-height:1.2em; }
+
+  /* Fenêtre transfert */
+  #veil{ position:fixed; inset:0; background:rgba(38,34,32,.35); z-index:30; }
+  #sheet{ position:fixed; left:0; right:0; bottom:0; z-index:31; max-width:620px; margin:0 auto; background:var(--paper); border-radius:16px 16px 0 0;
+    padding:1.1rem 1.1rem calc(1.3rem + env(safe-area-inset-bottom)); display:grid; gap:.6rem; }
+  #sheet h3{ font-family:'Newsreader',serif; font-weight:500; font-size:1.15rem; margin:0; }
+  #sheet p{ margin:0; font-size:.84rem; color:var(--ink-soft); }
+  #sheet textarea{ width:100%; min-height:90px; font-family:ui-monospace,Menlo,monospace; font-size:.72rem; border:1px solid var(--line-strong); border-radius:8px; padding:.5rem; background:var(--paper-raised); }
+  #sheet .row{ display:flex; gap:.5rem; justify-content:flex-end; flex-wrap:wrap; }
+  .btn.light{ background:var(--paper-raised); color:var(--ink); border:1px solid var(--line-strong); }
+  #toast{ position:fixed; left:50%; bottom:24px; transform:translate(-50%,90px); background:var(--pine); color:#fff; font-size:.85rem; font-weight:500; padding:.6rem 1rem; border-radius:10px; transition:transform .25s; z-index:60; }
+  #toast.on{ transform:translate(-50%,0); }
+  @media (max-width:520px){ body{ padding-left:1rem; padding-right:1rem; } .phase-bar{ display:none; } }
+</style>
+</head>
+<body>
+
+<div id="lock" hidden>
+  <form id="lockform" autocomplete="off">
+    <div class="badge" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+    <h1>Carnet de bord — Thèse</h1>
+    <p>Entre le code d’accès de Mon QG. Il n’est demandé qu’une fois sur cet appareil.</p>
+    <input class="field" id="apif" type="url" placeholder="Adresse du moteur Mon QG (…/exec)" autocomplete="off">
+    <input class="field" id="codef" type="password" placeholder="Code" required autocomplete="current-password">
+    <button class="btn" type="submit">Ouvrir</button>
+    <p class="err" id="lockerr" role="alert"></p>
+  </form>
+</div>
+
+<div class="wrap" id="app" hidden>
+
+<header>
+  <div class="head-top">
+    <h1>Carnet de bord — Thèse</h1>
+    <div class="head-acts">
+      <a class="ghost" id="openClaude" href="https://claude.ai/artifact/CkRZgKntjb43DBAmoJvr2M" target="_blank" rel="noopener" hidden>Dans Claude</a>
+      <button class="ghost" id="relock" type="button" hidden>Verrouiller</button>
+    </div>
+  </div>
+  <div class="subtitle">Réseau de second recours des médecins de soins primaires en Corse — freins et leviers perçus. Cocher au fil de l'avancement ; les cases sont sauvegardées automatiquement.</div>
+  <div class="overall">
+    <div class="overall-bar"><div class="overall-fill" id="overallFill"></div></div>
+    <div class="overall-label" id="overallLabel">0 / 0</div>
+  </div>
+</header>
+
+<section class="thesis">
+  <div class="th-label">Ma thèse</div>
+  <p class="th-theme">Constitution d'un réseau de professionnels de second recours par les médecins de soins primaires en Corse : freins et leviers perçus par les jeunes médecins de soins primaires du territoire.</p>
+  <div class="th-block">
+    <span class="th-k">Question de recherche</span>
+    <p>Quels sont les freins et les leviers perçus par les jeunes médecins généralistes exerçant en Corse dans la constitution de leur réseau professionnel de second recours du territoire ?</p>
+  </div>
+  <div class="th-block th-main">
+    <span class="th-k">Objectif principal</span>
+    <p>Identifier les freins et les leviers perçus par les jeunes médecins de soins primaires exerçant en Corse dans la constitution de leur réseau de second recours.</p>
+  </div>
+  <div class="th-block">
+    <span class="th-k">Objectifs secondaires</span>
+    <ol>
+      <li>Décrire comment ce réseau se construit concrètement : à quel moment du parcours (formation, internat en Corse ou non, remplacements, installation) et par quels canaux.</li>
+      <li>Explorer si l'insularité et les spécificités de l'offre de soins corse (absence de CHU, spécialités manquantes, saison touristique) sont un frein spécifique, ou au contraire favorisent des relations plus personnalisées propres aux petits territoires.</li>
+      <li>Dégager des pistes concrètes pour faciliter la constitution de ce réseau chez les futurs médecins de soins primaires corses.</li>
+    </ol>
+  </div>
+  <div class="th-block">
+    <span class="th-k">Méthode</span>
+    <p>Étude qualitative par entretiens individuels semi-dirigés (modèle : Paolini &amp; Geronimi P., 2025), enregistrés en audio et retranscrits mot pour mot. Population : internes de dernière ou avant-dernière année en voie d'installation, médecins installés depuis moins de 5 ans, remplaçants avec un projet d'installation en Corse. Échantillonnage raisonné à variation maximale jusqu'à saturation, analyse thématique inductive, grille COREQ.</p>
+  </div>
+  <p class="th-note">Objectifs tirés de la fiche validée (question de recherche et « Ce que l'on veut savoir »), à faire valider par la directrice. Le réflexe : avant d'ajouter une question ou une idée, à quel objectif sert-elle ?</p>
+</section>
+
+<section class="tools" id="tools">
+  <h2>Mes outils de thèse</h2>
+  <p class="lead">Tout ce qui sert à la thèse, à un clic. Les liens s’ouvrent dans un nouvel onglet.</p>
+  <div id="toolsBody"></div>
+</section>
+
+<section class="sync" id="sync">
+  <h2>Tâches en cours et à venir</h2>
+  <p class="sync-state" id="syncState">Connexion à Mon QG…</p>
+  <div id="syncList"></div>
+  <form class="sync-add" id="syncAdd">
+    <input id="syncTitre" placeholder="Nouvelle tâche de thèse…" autocomplete="off">
+    <select id="syncSec"><option value="s5">En cours</option><option value="s12">À venir</option></select>
+    <button class="btn" type="submit">Ajouter</button>
+  </form>
+</section>
+
+<div id="phases"></div>
+
+<div class="journal">
+  <h2>Journal libre</h2>
+  <div class="journal-entries" id="journalEntries"></div>
+  <div class="journal-add">
+    <textarea id="journalInput" placeholder="Décision, doute, imprévu à noter..."></textarea>
+    <button class="btn" id="journalBtn">Ajouter</button>
+  </div>
+</div>
+
+<div class="save-hint">Les tâches en cours et à venir sont partagées avec Mon QG (Google Sheet « Mail IA – Données »). Les étapes et le journal sont sauvegardés dans ce navigateur · <button type="button" id="transferBtn">Transférer mon avancement vers un autre appareil</button></div>
+
+</div>
+<div id="veil" hidden></div><div id="sheet" hidden></div><div id="toast" role="status"></div>
+
+<script>
+/* ---------- Liens : tous les outils de la thèse ---------- */
+const TOOLS = [
+  { groupe: 'Applis Claude', items: [
+    { ico:'🎙️', t:"Guide d'entretien", d:"Trame des entretiens + vue Entretiens (suivi E1-E14)", u:'https://claude.ai/artifact/AwQardQySVvE1g7UENjAw9' },
+    { ico:'👥', t:'Candidats de la thèse', d:'Saisir les candidats pressentis (écrit dans la présélection)', u:'https://claude.ai/artifact/Ek3dfwvuHWHjsRfp8t1zN8' },
+    { ico:'🗺️', t:'Carnet Réseau Corse', d:'Réseau généralistes / spécialistes en Corse', u:'https://claude.ai/artifact/AvSt7hCDL77n3sZCcnoZos' },
+    { ico:'✅', t:'Grille COREQ', d:"Check-list qualité de l'étude qualitative", u:'https://claude.ai/artifact/72QVnsEbn4Y7CUe7XWHM53' },
+    { ico:'📚', t:'Maîtriser mes références', d:'Révision des 8 références + mini questionnaire', u:'https://claude.ai/artifact/MGnKgrJQuUBB7DMFRcXMKm' },
+    { ico:'📐', t:'Définitions de la thèse', d:'Annexe : micro-régions (SMUR), continent, originaire', u:'https://claude.ai/artifact/NAe8exhotSFH8BUsLaaUsL' },
+    { ico:'🧭', t:'Projet Claude « Thèse »', d:'Boussole, protocole, fiches de lecture, textes intégraux', u:'https://claude.ai/project/01a06c7d-993a-7440-a921-8e3d1767648b' },
+    { ico:'🏠', t:'Mon QG', d:'Liste « Thèse » des tâches, synchronisée avec ce carnet', u:'https://claude.ai/artifact/HDpk1ZLg1KhF73SEGfmzPa' },
+  ]},
+  { groupe: 'Google Drive', items: [
+    { g:1, ico:'📁', t:'Dossier Drive de la thèse', d:'« Thèse réseau corse » : tous les fichiers', u:'https://drive.google.com/drive/folders/1c787a-eenu3zxZfH5_OemDD8dm4JGSsv' },
+    { g:1, ico:'📄', t:'Fiche de thèse.VF', d:'Fiche de projet validée (corrigée le 12/11)', u:'https://docs.google.com/document/d/1S-kflmPWh3cRv7sG85GaXQjZCYuHY01N3iBWcGJKaq0/edit' },
+    { g:1, ico:'📊', t:'Suivi des entretiens', d:'Sheet : profils E1-E14, état, date, durée, canal', u:'https://docs.google.com/spreadsheets/d/1pcTIdRjPk4l2EbArwU3VIVVND2ZO5-IjQ33pKiBpLug/edit' },
+    { g:1, ico:'🔒', t:'Présélection nominative', d:'Sheet personnel : noms des candidats par profil', u:'https://docs.google.com/spreadsheets/d/1wxyH8G1lwgvUjvZjX5zgww8SQTGLowdfoJ93_5LFnUs/edit' },
+    { g:1, ico:'💡', t:"Carnet d'idées", d:'Idées classées : contexte, freins, leviers, méthode', u:'https://docs.google.com/document/d/1A6uIlavNA8cf2zHPo7svUAbFo_IxNRDly0Eyy_ApdVs/edit' },
+    { g:1, ico:'🧪', t:'Protocole et choix méthodo', d:'Journal des décisions, suivi COREQ (copie Drive)', u:'https://docs.google.com/document/d/1L2_cZfkJJOH-xcDasaVgQzyBS_V3BN6fMKXEMw9xoVM/edit' },
+    { g:1, ico:'🗂️', t:'Mémoire de Claude (Drive)', d:'Copies des fiches, protocole et textes intégraux', u:'https://drive.google.com/drive/folders/1kvGkV5WMRmj8GW3jey_doPvF-0_aBIaK' },
+  ]},
+];
+function renderTools(){
+  document.getElementById('toolsBody').innerHTML = TOOLS.map(gr => '<h3>' + gr.groupe + '</h3><div class="grid">'
+    + gr.items.map(x => '<a class="tool' + (x.g ? ' g' : '') + '" href="' + x.u + '" target="_blank" rel="noopener"><span class="ico" aria-hidden="true">' + x.ico + '</span><div><b>' + x.t + '</b><span>' + x.d + '</span></div></a>').join('')
+    + '</div>').join('');
+}
+
+/* ---------- Étapes ---------- */
+const PHASES = [
+  { id: 'p0', title: 'Phase 0 — Fiche de projet (validée)', items: [
+    '!Sujet et question de recherche définis',
+    '!Thème, 7 mots-clés MeSH, équation de recherche (130 résultats PubMed), bases requêtées',
+    '!8 références principales',
+    '!Résumé critiqué des 3 références (Paolini/Geronimi 2025, DREES 2008, Fattahi 2025), méthode Infocritique',
+    '!Justificatif sait / ne sait pas / veut savoir, avec citations en exposant',
+    '!Méthode envisagée',
+    '!Identité complétée (promotion IONESCO, tutrice Maeva Bardin, directrice Dr Desert)',
+    '!Fiche de projet validée par la directrice (version finale)',
+    '!Grille COREQ pré-annotée',
+    "!Terminologie fixée : soins primaires / second recours en rédaction, vocabulaire courant en entretien",
+    '!Fiches de lecture des 8 références vérifiées sur les PDF, textes intégraux gardés dans le projet',
+    '!Imprécisions corrigées dans « Fiche de thèse.VF » (Drive), mise en forme de la faculté conservée',
+    '!Document de révision « Maîtriser mes références de thèse » (avec mini questionnaire)',
+  ]},
+  { id: 'p1', title: 'Phase 1 — Cadrage définitif (avant tout entretien)', items: [
+    '!Directrice de thèse confirmée',
+    "!Critères d'inclusion fixés dans la fiche validée (internes de dernière ou avant-dernière année, installés depuis moins de 5 ans, remplaçants avec projet en Corse)",
+    'Critères de diversification : proposés dans le Google Sheet (statut, internat en Corse, 1re année à Corte, lien avec la Corse, département, milieu…), à valider',
+    "Fixer la fourchette d'entretiens (14 profils types, jusqu'à saturation)",
+    'Périmètre du réseau : second recours en Corse seul, ou aussi recours au continent (question Q11 du guide)',
+    'Cadre réglementaire : MR-004 ou simple registre RGPD, à trancher avec la directrice et le DPO',
+    "!Trame d'entretien v1 rédigée dans l'application (13 questions en 5 parties, relances selon les 4 familles de Fattahi)",
+    'Validation de la trame par la directrice',
+    "Entretien test avec Perrine : chronométrer pour estimer la durée à annoncer aux médecins candidats, puis ajuster la trame",
+    '!Décision : enregistrement audio, retranscription mot pour mot, enregistrements détruits après retranscription',
+    "Trouver un binôme pour l'analyse (codage en binôme prévu)",
+    "Décision : logiciel d'analyse (manuel / Taguette / autre)",
+    'Valider les objectifs principal et secondaires avec la directrice',
+    "Réviser le guide v1 dans l'application (valider / à modifier / retirer), puis passer en v2",
+    'Valider la grille des profils types (E1 à E14) dans le Google Sheet',
+    '!Protocole et choix méthodologiques (items COREQ, journal des décisions) créé',
+    '!Biais notés : profils prédéfinis selon mes hypothèses, participants en partie connus de moi, recrutement vers les plus motivés',
+    'Définir les micro-régions de Corse (critère de zone d’exercice) et faire la carte',
+  ]},
+  { id: 'p2', title: 'Phase 2 — Échantillonnage et recrutement', items: [
+    'Liste de contacts constituée (CDOM 2A/2B, URPS, CPTS, maîtres de formation, bouche-à-oreille, association)',
+    "!Tableau de ciblage construit : Google Sheet « Suivi des entretiens de thèse », relié à l'application du guide",
+    'Message de prise de contact rédigé',
+    "Note d'information et formulaire de consentement préparés",
+    'Premiers contacts envoyés',
+    'Suivi des réponses et refus (item 13 COREQ)',
+  ]},
+  { id: 'p3', title: 'Phase 3 — Recueil des données', items: [
+    'Entretien 1','Entretien 2','Entretien 3','Entretien 4','Entretien 5',
+    'Entretien 6','Entretien 7','Entretien 8','Entretien 9','Entretien 10',
+    'Entretien 11','Entretien 12','Entretien 13','Entretien 14','Entretien 15',
+    "Retranscriptions à jour au fil de l'eau",
+    'Tableau de saturation tenu (nouveaux thèmes par entretien)',
+    'Journal de bord du chercheur tenu (biais, ajustements)',
+    'Saturation atteinte dans chaque profil principal et documentée',
+  ]},
+  { id: 'p4', title: 'Phase 4 — Analyse', items: [
+    'Retranscription intégrale terminée',
+    'Codage thématique réalisé',
+    'Arbre thématique construit',
+    'Traduction des propos vers la terminologie premier / second recours',
+    'Triangulation avec la littérature de contexte',
+    'Member checking effectué (si retenu)',
+    'Vérification complète de la grille COREQ',
+  ]},
+  { id: 'p5', title: 'Phase 5 — Rédaction', items: [
+    'Bibliographie Vancouver complète',
+    'Rédaction Introduction',
+    'Rédaction Méthodes',
+    'Rédaction Résultats (par thème, verbatims)',
+    'Rédaction Discussion (confrontation aux thèses de référence)',
+    "Rédaction Limites et perspectives (association des internes ici uniquement)",
+    'Rédaction Conclusion et résumé',
+    'Relecture complète',
+    'Relecture par la directrice',
+    'Corrections après relecture',
+    'Dépôt du manuscrit',
+    'Préparation de la soutenance',
+  ]},
+];
+PHASES.forEach(ph => {
+  ph.defaults = ph.items.map(t => t.startsWith('!'));
+  ph.items = ph.items.map(t => t.replace(/^!/, ''));
+});
+
+const KEY = 'carnet-these-v4';
+const OLD_KEYS = ['carnet-these-v3'];
+const BASE_JOURNAL = [
+  { date: '09/09/2026', text: 'Grille COREQ pré-annotée finalisée, mise de côté pour la rédaction.' },
+  { date: '12/11/2026', text: 'Terminologie : premier / second recours en rédaction, vocabulaire courant en entretien. ' },
+  { date: '12/11/2026', text: 'Fiche de projet validée par la directrice : Phase 0 terminée. Prochaine étape : population cible et démarches MR-004.' },
+  { date: '12/11/2026', text: "Fiches de lecture des 8 références vérifiées sur les PDF ; imprécisions corrigées dans « Fiche de thèse.VF ». Guide d'entretien v1 rédigé dans l'application. Enregistrement audio acté." },
+  { date: '13/11/2026', text: "Grille de 12 profils proposée dans le Google Sheet (biais des profils prédéfinis noté dans le protocole). Objectifs principal et secondaires formalisés en haut du carnet, à valider avec la directrice. Prochaine étape : réviser le guide v1, valider la grille de profils, trancher MR-004 / RGPD avec le DPO." },
+];
+/* Entrées ajoutées depuis : versées une seule fois dans le journal existant */
+const NEW_JOURNAL = [
+  { date: '25/11/2026', text: "Micro-régions : découpage retenu selon les 8 SMUR de l'île et les hôpitaux de proximité reconnus par l'ARS (pas de définition officielle ; les 19 micro-régions INSEE ne reflètent pas l'accès aux spécialistes). Rédigé comme annexe dans « Définitions de la thèse »." },
+  { date: '26/11/2026', text: "Sheet de suivi aligné sur 14 profils types (E1-E14). Présélection nominative déplacée dans un Sheet personnel, saisie via l'appli « Candidats de la thèse ». Carnet de bord transformé en appli web avec tous les outils de la thèse en liens." },
+];
+let state = {};
+let journal = [];
+
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+
+function loadAll(){
+  let saved = null, migrated = false;
+  try{ saved = JSON.parse(lsGet(KEY) || 'null'); }catch(e){ saved = null; }
+  if (!saved){
+    for (const k of OLD_KEYS){
+      let old = null;
+      try{ old = JSON.parse(lsGet(k) || 'null'); }catch(e){ old = null; }
+      if (old){ saved = old; migrated = true; break; }
+    }
+  }
+  state = {};
+  for (const phase of PHASES){
+    if (saved && saved.state && saved.state[phase.id]) {
+      state[phase.id] = saved.state[phase.id];
+      if (migrated) phase.defaults.forEach((d, i) => {
+        if (!d) return;
+        const e = state[phase.id]['i' + i] || { checked:false, date:'', notes:'' };
+        e.checked = true; state[phase.id]['i' + i] = e;
+      });
+      continue;
+    }
+    state[phase.id] = {};
+    phase.defaults.forEach((d, i) => { if (d) state[phase.id]['i' + i] = { checked:true, date:'', notes:'' }; });
+  }
+  journal = (saved && saved.journal) ? saved.journal : BASE_JOURNAL.slice();
+  let added = false;
+  NEW_JOURNAL.forEach(n => { if (!journal.some(j => j.text === n.text)){ journal.push(n); added = true; } });
+  if (added || migrated || !saved) persist();
+}
+function persist(){ lsSet(KEY, JSON.stringify({ state, journal })); }
+
+function itemKey(phaseId, idx){ return 'i' + idx; }
+
+function renderPhases(){
+  const container = document.getElementById('phases');
+  const open = new Set([...container.querySelectorAll('.phase.open')].map(p => p.dataset.id));
+  const first = !container.children.length;
+  container.innerHTML = '';
+  let totalDone = 0, totalItems = 0;
+
+  PHASES.forEach((phase, pIdx) => {
+    const st = state[phase.id];
+    const doneCount = phase.items.filter((_, i) => st[itemKey(phase.id, i)]?.checked).length;
+    totalDone += doneCount; totalItems += phase.items.length;
+    const pct = Math.round((doneCount / phase.items.length) * 100);
+    const isOpen = first ? doneCount < phase.items.length && !PHASES.slice(0, pIdx).some(p => p.items.some((_, i) => !state[p.id]['i' + i]?.checked)) : open.has(phase.id);
+
+    const phaseEl = document.createElement('div');
+    phaseEl.className = 'phase' + (isOpen ? ' open' : '');
+    phaseEl.dataset.id = phase.id;
+    phaseEl.innerHTML = `
+      <div class="phase-head" data-phase="${phase.id}">
+        <span class="phase-num">${pIdx}</span>
+        <span class="phase-title">${phase.title}</span>
+        <span class="phase-progress">${doneCount}/${phase.items.length}</span>
+        <span class="phase-bar"><span class="phase-bar-fill" style="width:${pct}%"></span></span>
+        <span class="chevron">&#9656;</span>
+      </div>
+      <div class="phase-body"></div>`;
+    const body = phaseEl.querySelector('.phase-body');
+
+    phase.items.forEach((text, i) => {
+      const key = itemKey(phase.id, i);
+      const entry = st[key] || { checked:false, date:'', notes:'' };
+      const itemEl = document.createElement('div');
+      itemEl.className = 'item' + (entry.checked ? ' checked' : '');
+      itemEl.innerHTML = `
+        <div class="item-row">
+          <input type="checkbox" ${entry.checked ? 'checked' : ''} data-phase="${phase.id}" data-idx="${i}">
+          <span class="item-text" data-phase="${phase.id}" data-idx="${i}">${text}${SYNC.rows.some(r => r.ref === phase.id + '.i' + i) ? '<span class="linked">Mon QG</span>' : ''}</span>
+          <button class="item-toggle" data-phase="${phase.id}" data-idx="${i}" aria-label="Ajouter une note">note</button>
+        </div>
+        <div class="item-details" data-details="${phase.id}-${i}">
+          <input type="date" value="${esc(entry.date || '')}" data-phase="${phase.id}" data-idx="${i}" data-field="date">
+          <textarea placeholder="Notes..." data-phase="${phase.id}" data-idx="${i}" data-field="notes">${esc(entry.notes || '')}</textarea>
+        </div>`;
+      body.appendChild(itemEl);
+    });
+    container.appendChild(phaseEl);
+  });
+
+  document.getElementById('overallLabel').textContent = totalDone + ' / ' + totalItems;
+  document.getElementById('overallFill').style.width = (totalItems ? Math.round(totalDone/totalItems*100) : 0) + '%';
+  attachHandlers();
+}
+
+function attachHandlers(){
+  document.querySelectorAll('.phase-head').forEach(h => { h.onclick = () => h.closest('.phase').classList.toggle('open'); });
+  document.querySelectorAll('input[type=checkbox][data-phase]').forEach(cb => {
+    cb.onchange = () => {
+      const phaseId = cb.dataset.phase, key = itemKey(phaseId, cb.dataset.idx);
+      if (!state[phaseId][key]) state[phaseId][key] = { checked:false, date:'', notes:'' };
+      state[phaseId][key].checked = cb.checked;
+      persist(); renderPhases();
+      const t = SYNC.rows.find(r => r.ref === phaseId + '.' + key);
+      if (t) setStatut(t, cb.checked ? 'fait' : 'a_faire');
+    };
+  });
+  document.querySelectorAll('.item-text[data-phase]').forEach(t => {
+    t.onclick = () => {
+      const cb = document.querySelector(`input[type=checkbox][data-phase="${t.dataset.phase}"][data-idx="${t.dataset.idx}"]`);
+      cb.checked = !cb.checked; cb.dispatchEvent(new Event('change'));
+    };
+  });
+  document.querySelectorAll('.item-toggle').forEach(btn => {
+    btn.onclick = () => document.querySelector(`.item-details[data-details="${btn.dataset.phase}-${btn.dataset.idx}"]`).classList.toggle('open');
+  });
+  document.querySelectorAll('.item-details input[type=date], .item-details textarea').forEach(el => {
+    let t;
+    el.onchange = el.oninput = () => {
+      clearTimeout(t);
+      t = setTimeout(() => {
+        const phaseId = el.dataset.phase, key = itemKey(phaseId, el.dataset.idx);
+        if (!state[phaseId][key]) state[phaseId][key] = { checked:false, date:'', notes:'' };
+        state[phaseId][key][el.dataset.field] = el.value;
+        persist();
+      }, 400);
+    };
+  });
+}
+
+function renderJournal(){
+  const el = document.getElementById('journalEntries');
+  el.innerHTML = '';
+  journal.slice().reverse().forEach(entry => {
+    const div = document.createElement('div'); div.className = 'journal-entry';
+    const sp = document.createElement('span'); sp.className = 'je-date'; sp.textContent = entry.date;
+    div.appendChild(sp); div.appendChild(document.createTextNode(entry.text));
+    el.appendChild(div);
+  });
+}
+document.getElementById('journalBtn').onclick = () => {
+  const input = document.getElementById('journalInput'), text = input.value.trim();
+  if (!text) return;
+  journal.push({ date: new Date().toLocaleDateString('fr-FR'), text });
+  input.value = ''; persist(); renderJournal();
+};
+
+/* ---------- Transfert de l'avancement entre appareils ---------- */
+function toast(t){ const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 2200); }
+function fermer(){ document.getElementById('sheet').hidden = true; document.getElementById('veil').hidden = true; }
+document.getElementById('veil').onclick = fermer;
+document.getElementById('transferBtn').onclick = () => {
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify({ state, journal }))));
+  const sh = document.getElementById('sheet');
+  sh.innerHTML = '<h3>Transférer mon avancement</h3><p>Sur l’appareil de départ, copie ce code. Sur l’autre appareil, ouvre cette même fenêtre, colle le code et appuie sur « Remplacer ». Les tâches de Mon QG, elles, sont déjà partagées partout.</p>'
+    + '<textarea id="tCode">' + code + '</textarea><div class="row"><button class="btn light" id="tNon">Fermer</button><button class="btn light" id="tCopy">Copier</button><button class="btn" id="tOk">Remplacer par le code collé</button></div>';
+  sh.hidden = false; document.getElementById('veil').hidden = false;
+  document.getElementById('tNon').onclick = fermer;
+  document.getElementById('tCopy').onclick = () => { const ta = document.getElementById('tCode'); ta.select(); (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).catch(() => document.execCommand('copy')); toast('Code copié'); };
+  document.getElementById('tOk').onclick = () => {
+    const v = document.getElementById('tCode').value.trim();
+    if (v === code) return toast('Colle d’abord le code venant de l’autre appareil');
+    try{
+      const d = JSON.parse(decodeURIComponent(escape(atob(v))));
+      if (!d || !d.state || !Array.isArray(d.journal)) throw 0;
+      lsSet(KEY, JSON.stringify(d)); loadAll(); appliquerAuCarnet(); renderPhases(); renderJournal(); fermer(); toast('Avancement repris');
+    }catch(e){ toast('Code illisible : recopie-le en entier'); }
+  };
+};
+
+/* ---------- Tâches partagées avec Mon QG ----------
+   Dans Claude : Google Sheet lu et écrit via le connecteur Google Sheets.
+   Sur la page web : même Sheet, via le moteur Apps Script de Mon QG (code d'accès). */
+const SHEET_ID = '1DtrXhh2x-jgcgngqleTMJP9YbiK9ZgznbND-UCtV-uw';
+const GS = 'Google Sheets';
+const SYNC = { mode: null, mcp: null, cols: [], rows: [], ok: false };
+const MQ = { api: lsGet('ct_api') || lsGet('mm_api') || '', code: lsGet('ct_code') || '' };
+
+function payloadValues(p){
+  if (!p) return [];
+  if (Array.isArray(p.values)) return p.values;
+  if (p.content && Array.isArray(p.content.values)) return p.content.values;
+  if (typeof p === 'string'){ try{ return payloadValues(JSON.parse(p)); }catch(e){} }
+  return [];
+}
+function syncMsg(t, err){ const el = document.getElementById('syncState'); el.textContent = t; el.className = 'sync-state' + (err ? ' err' : ''); }
+function erreurConnecteur(e){
+  const c = e && e.code;
+  if (SYNC.mode === 'web') return c === 'code' ? 'Code refusé par le moteur.' : 'Connexion au moteur Mon QG impossible pour l’instant.';
+  if (c === 'server_not_connected') return 'Ajoute le connecteur Google Sheets dans claude.ai (Réglages → Connecteurs) pour synchroniser.';
+  if (c === 'needs_reauth') return 'Reconnecte Google Sheets dans claude.ai (Réglages → Connecteurs).';
+  if (c === 'not_in_manifest' || c === 'approval_required' || c === 'consent_required') return 'Autorise Google Sheets pour ce carnet pour synchroniser avec Mon QG.';
+  if (c === 'server_unavailable') return 'Google Sheets ne répond pas pour l’instant. Réessaie dans un moment.';
+  return 'Synchronisation impossible pour l’instant (' + (c || 'erreur') + ').';
+}
+function today(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function heure(){ return new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
+function enRetard(s){ const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) return false; const d = new Date(+m[1], m[2]-1, +m[3], 23, 59); return d < new Date(); }
+function dateFr(s){ const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[3] + '/' + m[2] : s; }
+
+/* Moteur Mon QG (page web) */
+function appelMoteur(action, extra){
+  const body = Object.assign({ code: MQ.code, action }, extra || {});
+  return fetch(MQ.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+    .then(r => r.json()).then(r => { if (!r || !r.ok) throw { code: r && r.erreur === 'code' ? 'code' : (r && r.erreur) || 'moteur', erreur: r && r.erreur }; return r; });
+}
+
+async function lireTaches(){
+  if (SYNC.mode === 'web'){
+    const r = await appelMoteur('donnees');
+    return ((r.donnees && r.donnees.taches) || []).filter(t => t.id);
+  }
+  const r = await SYNC.mcp.callTool(GS, 'get_values', { spreadsheetId: SHEET_ID, range: 'Taches!A1:M1000' }, { cache: false });
+  const v = payloadValues(r.payload);
+  SYNC.cols = v[0] || [];
+  return v.slice(1).map((row, i) => { const o = { _row: i + 2 }; SYNC.cols.forEach((h, j) => o[h] = row[j] || ''); return o; }).filter(t => t.id);
+}
+function col(name){ return String.fromCharCode(65 + SYNC.cols.indexOf(name)); }
+
+async function rafraichir(){
+  if (!SYNC.mode) return;
+  syncMsg('Synchronisation…');
+  try{
+    const all = await lireTaches();
+    SYNC.rows = all.filter(t => t.categorie === 'these' && (t.statut === 'a_faire' || t.statut === 'fait'));
+    SYNC.ok = true;
+    appliquerAuCarnet();
+    renderSync(); renderPhases();
+    syncMsg('Synchronisé avec Mon QG · ' + heure());
+  }catch(e){
+    if (SYNC.mode === 'web' && e && e.code === 'code'){ verrouiller('Code incorrect ou changé.'); return; }
+    syncMsg(erreurConnecteur(e), true); renderSync();
+  }
+}
+/* Le Sheet fait foi pour les étapes reliées à une tâche */
+function appliquerAuCarnet(){
+  SYNC.rows.forEach(t => {
+    const [ph, key] = (t.ref || '').split('.');
+    if (!ph || !state[ph] || !key) return;
+    if (!state[ph][key]) state[ph][key] = { checked:false, date:'', notes:'' };
+    state[ph][key].checked = t.statut === 'fait';
+  });
+  persist();
+}
+async function setStatut(t, statut){
+  if (!SYNC.mode) return;
+  const avant = t.statut; t.statut = statut; t.fait_le = statut === 'fait' ? today() : '';
+  appliquerAuCarnet(); renderSync(); renderPhases();
+  try{
+    if (SYNC.mode === 'web'){
+      await appelMoteur('statut', { table: 'taches', id: t.id, statut });
+    } else {
+      const all = await lireTaches();
+      const cur = all.find(x => x.id === t.id);
+      if (!cur) throw { code: 'introuvable' };
+      await SYNC.mcp.callTool(GS, 'update_values', { spreadsheetId: SHEET_ID, range: 'Taches!' + col('statut') + cur._row, values: [[statut]] });
+      await SYNC.mcp.callTool(GS, 'update_values', { spreadsheetId: SHEET_ID, range: 'Taches!' + col('fait_le') + cur._row, values: [[t.fait_le]] });
+    }
+    syncMsg('Synchronisé avec Mon QG · ' + heure());
+    if (statut === 'fait') toast('Bravo, c’est fait');
+  }catch(e){
+    t.statut = avant; appliquerAuCarnet(); renderSync(); renderPhases();
+    syncMsg(e && e.code === 'introuvable' ? 'Cette tâche a été supprimée dans Mon QG.' : 'Non enregistré : ' + erreurConnecteur(e), true);
+  }
+}
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+function renderSync(){
+  const el = document.getElementById('syncList');
+  document.getElementById('syncAdd').style.display = SYNC.ok ? '' : 'none';
+  if (!SYNC.ok){
+    el.innerHTML = SYNC.mode ? '<button class="btn" id="syncRetry">Réessayer</button>' : '';
+    const b = document.getElementById('syncRetry'); if (b) b.onclick = rafraichir; return;
+  }
+  const groupes = { s5: [], s12: [], autre: [] };
+  SYNC.rows.forEach(t => (groupes[t.sous_section] || groupes.autre).push(t));
+  const tri = (a, b) => (a.statut === 'fait') - (b.statut === 'fait') || (+b.priorite || 0) - (+a.priorite || 0) || String(a.echeance || '9').localeCompare(String(b.echeance || '9'));
+  let h = '';
+  [['s5', 'En cours'], ['s12', 'À venir'], ['autre', 'Autres']].forEach(([k, nom]) => {
+    const l = groupes[k].sort(tri); if (!l.length) return;
+    h += '<h3>' + nom + '</h3>' + l.map(t => {
+      const ech = t.echeance ? '<span class="' + (enRetard(t.echeance) && t.statut !== 'fait' ? 'late' : '') + '">pour le ' + esc(dateFr(t.echeance)) + '</span>' : '';
+      return '<div class="item' + (t.statut === 'fait' ? ' checked' : '') + '"><div class="item-row">'
+        + '<input type="checkbox" data-sync="' + esc(t.id) + '"' + (t.statut === 'fait' ? ' checked' : '') + '>'
+        + '<span class="item-text" data-synctxt="' + esc(t.id) + '">' + esc(t.titre) + '</span></div>'
+        + (t.notes || t.echeance ? '<div class="meta">' + esc(t.notes) + (t.notes && ech ? ' · ' : '') + ech + '</div>' : '') + '</div>';
+    }).join('');
+  });
+  el.innerHTML = h || '<p class="sync-state">Aucune tâche en cours.</p>';
+  el.querySelectorAll('input[data-sync]').forEach(cb => cb.onchange = () => { const t = SYNC.rows.find(r => r.id === cb.dataset.sync); if (t) setStatut(t, cb.checked ? 'fait' : 'a_faire'); });
+  el.querySelectorAll('[data-synctxt]').forEach(sp => sp.onclick = () => { const cb = el.querySelector('input[data-sync="' + sp.dataset.synctxt + '"]'); cb.checked = !cb.checked; cb.onchange(); });
+}
+document.getElementById('syncAdd').onsubmit = async (e) => {
+  e.preventDefault();
+  const titre = document.getElementById('syncTitre').value.trim(); if (!titre || !SYNC.mode) return;
+  const sec = document.getElementById('syncSec').value;
+  const t = { id: 'th' + Date.now().toString(36), point_id: '', categorie: 'these', sous_section: sec, titre, notes: '', echeance: '', priorite: '', statut: 'a_faire', source: 'these', date: today(), fait_le: '', ref: '' };
+  document.getElementById('syncTitre').value = '';
+  SYNC.rows.push(t); renderSync();
+  try{
+    if (SYNC.mode === 'web'){
+      const r = await appelMoteur('tache_ajout', { tache: { titre, notes: '', categorie: 'these', sous_section: sec, echeance: '', priorite: '' } });
+      if (r && r.id) t.id = r.id;
+    } else {
+      const cols = SYNC.cols.length ? SYNC.cols : ['id','point_id','categorie','sous_section','titre','notes','echeance','priorite','statut','source','date','fait_le','ref'];
+      await SYNC.mcp.callTool(GS, 'append_values', { spreadsheetId: SHEET_ID, range: 'Taches!A1', values: [cols.map(c => t[c] == null ? '' : t[c])] });
+    }
+    syncMsg('Ajoutée dans Mon QG.');
+  }catch(err){ SYNC.rows = SYNC.rows.filter(x => x !== t); renderSync(); syncMsg('Non ajoutée : ' + erreurConnecteur(err), true); }
+};
+
+/* ---------- Ouverture : dans Claude, ou page web avec code ---------- */
+function ouvrirApp(){
+  document.getElementById('lock').hidden = true;
+  document.getElementById('app').hidden = false;
+  loadAll(); renderTools(); renderPhases(); renderJournal(); renderSync();
+}
+function verrouiller(msg){
+  lsDel('ct_code'); MQ.code = '';
+  SYNC.mode = null; SYNC.ok = false;
+  document.getElementById('app').hidden = true;
+  document.getElementById('lock').hidden = false;
+  document.getElementById('apif').hidden = !!MQ.api;
+  document.getElementById('apif').value = MQ.api;
+  document.getElementById('codef').value = '';
+  document.getElementById('lockerr').textContent = msg || '';
+  setTimeout(() => document.getElementById('codef').focus(), 50);
+}
+document.getElementById('lockform').onsubmit = async (e) => {
+  e.preventDefault();
+  const api = document.getElementById('apif').value.trim() || MQ.api;
+  const code = document.getElementById('codef').value;
+  const err = document.getElementById('lockerr');
+  if (!api){ document.getElementById('apif').hidden = false; err.textContent = 'Colle l’adresse du moteur Mon QG (elle finit par /exec).'; return; }
+  MQ.api = api; MQ.code = code; err.textContent = 'Vérification…';
+  try{
+    await appelMoteur('donnees');
+    lsSet('ct_api', api); lsSet('ct_code', code);
+    err.textContent = '';
+    demarrerWeb();
+  }catch(x){
+    MQ.code = '';
+    err.textContent = x && x.erreur === 'bloque' ? 'Trop d’essais : réessaie dans 15 minutes.' : x && x.code === 'code' ? 'Code incorrect.' : 'Connexion impossible. Vérifie le réseau et l’adresse du moteur.';
+    if (!(x && x.code === 'code')) document.getElementById('apif').hidden = false;
+  }
+};
+document.getElementById('relock').onclick = () => verrouiller('');
+
+function demarrerWeb(){
+  SYNC.mode = 'web';
+  document.getElementById('relock').hidden = false;
+  document.getElementById('openClaude').hidden = false;
+  ouvrirApp();
+  rafraichir();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && SYNC.mode) rafraichir(); });
+
+(async function init(){
+  let mcp = null;
+  try{ mcp = window.claude && window.claude.use ? await window.claude.use('mcp') : null; }catch(e){ mcp = null; }
+  if (mcp){
+    SYNC.mode = 'claude'; SYNC.mcp = mcp;
+    ouvrirApp();
+    rafraichir();
+    return;
+  }
+  /* Page web : le carnet n'apparaît qu'avec le code de Mon QG */
+  if (MQ.api && MQ.code){
+    try{ await appelMoteur('donnees'); demarrerWeb(); return; }
+    catch(e){ verrouiller(e && e.code === 'code' ? 'Code changé : entre le nouveau code.' : 'Connexion impossible pour l’instant. Réessaie.'); return; }
+  }
+  verrouiller('');
+})();
+</script>
+</body>
+</html>
